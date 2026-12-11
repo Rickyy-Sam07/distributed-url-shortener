@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Console</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Link Console</div>
+      <div class="connection">
+        <span id="connection" data-state="off" role="status">Disconnected</span>
+        <button id="disconnect" class="button top-button" type="button" hidden>Disconnect</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="connect-panel" class="panel connect-panel" aria-labelledby="connect-heading">
+      <h1 id="connect-heading">Open your link dashboard</h1>
+      <p>Enter the API key you used to start the shortener.</p>
+      <form id="connect-form">
+        <label for="api-key">API key</label>
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" required>
+        <p id="connect-feedback" class="feedback error" role="alert" hidden></p>
+        <button id="connect-button" class="button primary" type="submit">Connect</button>
+      </form>
+      <noscript><p>Enable JavaScript to use the dashboard.</p></noscript>
+    </section>
+
+    <section id="dashboard" class="dashboard" aria-labelledby="dashboard-heading" hidden>
+      <div class="page-heading">
+        <h1 id="dashboard-heading">Short links</h1>
+        <button id="refresh" class="button secondary" type="button">Refresh</button>
+      </div>
+      <p id="dashboard-feedback" class="feedback error" role="status" hidden></p>
+
+      <div class="board">
+        <section class="panel create-panel" aria-labelledby="create-heading">
+          <h2 id="create-heading">Shorten a URL</h2>
+          <form id="create-form">
+            <label for="destination">Destination URL</label>
+            <div class="field-row">
+              <input id="destination" type="url" placeholder="https://example.com/your-page" autocomplete="off" required>
+              <button id="create-button" class="button primary" type="submit">Create link</button>
+            </div>
+          </form>
+          <p id="create-feedback" class="feedback" role="status" hidden></p>
+          <div id="result" class="result" hidden>
+            <label for="short-url">Short link</label>
+            <div class="field-row">
+              <input id="short-url" type="url" readonly>
+              <button id="copy-result" class="button secondary" type="button">Copy link</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel topology" aria-labelledby="topology-heading">
+          <h2 id="topology-heading">Shard activity</h2>
+          <dl class="summary">
+            <div><dt>Total links</dt><dd id="total-links">—</dd></div>
+            <div><dt>Last backend</dt><dd id="last-backend">—</dd></div>
+          </dl>
+          <div id="shards" class="shards"></div>
+        </section>
+      </div>
+
+      <section class="panel recent" aria-labelledby="recent-heading">
+        <div class="recent-heading">
+          <h2 id="recent-heading">Recent links</h2>
+          <p id="sync-time"></p>
+        </div>
+        <p id="copy-feedback" class="feedback" role="status" hidden></p>
+        <p id="empty" class="empty" hidden>Create your first link to see it here.</p>
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table>
+            <thead><tr><th scope="col">Short link</th><th scope="col">Destination</th><th scope="col">Shard</th><th scope="col">Created</th></tr></thead>
+            <tbody id="links"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <template id="shard-template">
+    <div class="shard">
+      <div class="shard-heading"><span></span><strong></strong></div>
+      <meter min="0" max="1" value="0"></meter>
+    </div>
+  </template>
+  <template id="link-template">
+    <tr>
+      <td><div class="link-actions"><a target="_blank" rel="noopener noreferrer"></a><button class="button secondary copy" type="button">Copy</button></div></td>
+      <td class="destination-cell"></td>
+      <td><span class="shard-label"></span></td>
+      <td><time></time></td>
+    </tr>
+  </template>
+</body>
+</html>
