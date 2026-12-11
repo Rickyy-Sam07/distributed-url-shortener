@@ -1,3 +1,5 @@
 /.env
+/.env.aws
+/.aws-deploy/
 /distributed-url-shortener
 /distributed-url-shortener.exe

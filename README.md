@@ -53,3 +53,17 @@ curl.exe -sS -D - -o NUL "$base$($link.path)"
 The redirect headers expose the handling instance in `X-Backend` and the lookup result in `X-Cache`. Compare `MISS` on the first redirect with `HIT` on the second.
 
 `go test ./...` runs the Go checks. Use `docker compose down` to stop the stack and keep the saved links.
+
+## AWS deployment
+
+Run the same stack on an EC2 Ubuntu host with Docker and the Compose plugin. The AWS override adds Caddy for HTTPS and lets NGINX accept the client IP only from Caddy. Configure the security group to allow HTTP and HTTPS, and restrict SSH to the deployment workstation.
+
+Add a fresh `API_KEY` and the EC2 `PUBLIC_IPV4` to the ignored `.env` on the host, then start the services.
+
+```sh
+docker compose -f compose.yaml -f compose.aws.yaml up --build -d --wait
+```
+
+The dashboard is available at `https://<public-ip>/`. If EC2 assigns a new public IP after a stop and start, update `PUBLIC_IPV4` and reapply Compose so Caddy can obtain a certificate for the new address. PostgreSQL data remains in the instance's Docker volumes while its disk is preserved.
+
+Check the AWS account plan before launching. AWS uses credits for eligible Free-plan resources and suspends the account when its credits or Free plan period end. This Compose configuration has no account-level spending cap. AWS Budgets notifications can lag behind usage. [AWS Free plan terms](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html) · [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)

@@ -1,0 +1,40 @@
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_IPV4: ${PUBLIC_IPV4:?Set the EC2 public IPv4 address}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/aws/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks:
+      tls:
+        ipv4_address: 172.30.176.2
+    depends_on: [gateway]
+  gateway:
+    restart: unless-stopped
+    networks: [edge, tls]
+    volumes:
+      - ./deploy/aws/nginx-real-ip.conf:/etc/nginx/shortener-trust/real-ip.conf:ro
+  app-a:
+    restart: unless-stopped
+  app-b:
+    restart: unless-stopped
+  postgres-a:
+    restart: unless-stopped
+  postgres-b:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+
+networks:
+  tls:
+    ipam:
+      config:
+        - subnet: 172.30.176.0/24
+
+volumes:
+  caddy-data:
