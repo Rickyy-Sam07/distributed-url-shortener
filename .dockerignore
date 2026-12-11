@@ -1,0 +1,5 @@
+.git
+.env
+.env.*
+distributed-url-shortener
+distributed-url-shortener.exe

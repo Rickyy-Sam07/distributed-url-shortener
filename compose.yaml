@@ -1,0 +1,79 @@
+x-backend-env: &backend-env
+  API_KEY: ${API_KEY:?Set API_KEY before starting Compose}
+  REDIS_URL: redis://redis:6379/0
+  DATABASE_URL_0: postgres://shortener:shortener@postgres-a:5432/links?sslmode=disable
+  DATABASE_URL_1: postgres://shortener:shortener@postgres-b:5432/links?sslmode=disable
+
+x-backend: &backend
+  build: .
+  networks: [edge, data]
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+    interval: 5s
+    timeout: 3s
+    retries: 8
+  depends_on:
+    postgres-a:
+      condition: service_healthy
+    postgres-b:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+x-postgres: &postgres
+  image: postgres:17-alpine
+  networks: [data]
+  environment:
+    POSTGRES_DB: links
+    POSTGRES_USER: shortener
+    POSTGRES_PASSWORD: shortener
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shortener -d links"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    ports:
+      - "127.0.0.1:${SHORTENER_PORT:-8095}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [edge]
+    depends_on: [app-a, app-b]
+  app-a:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-a
+  app-b:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      INSTANCE_ID: backend-b
+  postgres-a:
+    <<: *postgres
+    volumes:
+      - shard-a:/var/lib/postgresql/data
+  postgres-b:
+    <<: *postgres
+    volumes:
+      - shard-b:/var/lib/postgresql/data
+  redis:
+    image: redis:7.4-alpine
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  shard-a:
+  shard-b:
